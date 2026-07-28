@@ -1,0 +1,29 @@
+/* Estilos globales Genialisis Expertos */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #f5f6fa;
+  color: #2d3436;
+}
+
+.modulo {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.badge-en-linea {
+  background-color: #00b894;
+}
+
+.badge-fuera-linea {
+  background-color: #b2bec3;
+}
+
+.estrellas {
+  color: #fdcb6e;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

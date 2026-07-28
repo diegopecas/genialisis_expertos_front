@@ -1,0 +1,131 @@
+<div class="modulo">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-0">Hola, {{ usuario?.nombres }}</h4>
+            <small class="text-muted">
+                <i class="fa-solid fa-star estrellas"></i>
+                {{ usuario?.promedio_calificacion || 0 }} ({{ usuario?.total_calificaciones || 0 }} calificaciones)
+            </small>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm" routerLink="/perfil">
+                <i class="fa-solid fa-user-pen"></i> Perfil
+            </a>
+            <button class="btn btn-outline-danger btn-sm" (click)="cerrarSesion()">
+                <i class="fa-solid fa-right-from-bracket"></i> Salir
+            </button>
+        </div>
+    </div>
+
+    <!-- Estado en línea -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge" [ngClass]="enLinea ? 'badge-en-linea' : 'badge-fuera-linea'">
+                    {{ enLinea ? 'EN LÍNEA' : 'FUERA DE LÍNEA' }}
+                </span>
+                <small class="text-muted ms-2" *ngIf="enLinea">Recibiendo solicitudes...</small>
+            </div>
+            <button class="btn" [ngClass]="enLinea ? 'btn-outline-secondary' : 'btn-success'" (click)="cambiarEstado()">
+                <i class="fa-solid" [ngClass]="enLinea ? 'fa-toggle-off' : 'fa-toggle-on'"></i>
+                {{ enLinea ? 'Ponerme fuera de línea' : 'Ponerme en línea' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Solicitudes pendientes -->
+    <div class="card mb-3 shadow-sm" *ngIf="enLinea">
+        <div class="card-header bg-primary text-white">
+            <i class="fa-solid fa-bell"></i> Solicitudes pendientes ({{ pendientes.length }})
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-0" *ngIf="pendientes.length === 0">
+                Sin solicitudes pendientes por ahora.
+            </p>
+            <div class="border rounded p-3 mb-2" *ngFor="let s of pendientes">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong>{{ s.cliente_nombres }} {{ s.cliente_apellidos }}</strong>
+                        <small class="text-muted ms-2">
+                            <i class="fa-solid fa-star estrellas"></i>
+                            {{ s.cliente_promedio || 0 }} ({{ s.cliente_total_calificaciones || 0 }})
+                        </small>
+                        <p class="mb-1 mt-1" *ngIf="s.mensaje">{{ s.mensaje }}</p>
+                        <small class="text-muted">{{ s.fecha_creacion }}</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success btn-sm" (click)="responder(s, 'aceptar')">
+                            <i class="fa-solid fa-check"></i> Aceptar
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" (click)="responder(s, 'rechazar')">
+                            <i class="fa-solid fa-xmark"></i> Rechazar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Servicios activos (aceptadas) -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header">
+            <i class="fa-solid fa-handshake"></i> Servicios activos ({{ aceptadas.length }})
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-0" *ngIf="aceptadas.length === 0">
+                No tienes servicios activos.
+            </p>
+            <div class="border rounded p-3 mb-2" *ngFor="let s of aceptadas">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <strong>{{ s.cliente_nombres }} {{ s.cliente_apellidos }}</strong>
+                        <p class="mb-1 mt-1" *ngIf="s.mensaje">{{ s.mensaje }}</p>
+                        <small class="text-muted d-block" *ngIf="s.cliente_telefono">
+                            <i class="fa-solid fa-phone"></i> {{ s.cliente_telefono }}
+                        </small>
+                        <small class="text-muted d-block" *ngIf="s.cliente_email">
+                            <i class="fa-solid fa-envelope"></i> {{ s.cliente_email }}
+                        </small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success btn-sm" *ngIf="s.cliente_telefono"
+                            (click)="abrirWhatsApp(s.cliente_telefono)">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" (click)="finalizar(s)">
+                            <i class="fa-solid fa-flag-checkered"></i> Finalizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <i class="fa-solid fa-clock-rotate-left"></i> Historial
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-0" *ngIf="historial.length === 0">
+                Aún no tienes historial.
+            </p>
+            <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center"
+                *ngFor="let s of historial">
+                <div>
+                    <strong>{{ s.cliente_nombres }} {{ s.cliente_apellidos }}</strong>
+                    <span class="badge ms-2"
+                        [ngClass]="{ 'bg-success': s.estado === 'finalizada', 'bg-secondary': s.estado === 'rechazada' || s.estado === 'expirada' }">
+                        {{ s.estado }}
+                    </span>
+                    <small class="text-muted d-block">{{ s.fecha_creacion }}</small>
+                </div>
+                <button class="btn btn-outline-warning btn-sm"
+                    *ngIf="s.estado === 'finalizada' && !s.ya_calificada" (click)="calificarCliente(s)">
+                    <i class="fa-solid fa-star"></i> Calificar cliente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
